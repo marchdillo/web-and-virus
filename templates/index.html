@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chrollo — Timeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --surface3: #20202e;
+    --border: rgba(120,100,255,0.15);
+    --border2: rgba(120,100,255,0.25);
+    --accent: #7c6dfa;
+    --accent2: #fa4d6d;
+    --text: #e8e6ff;
+    --text2: #b8b4d8;
+    --muted: #6a6880;
+    --danger: #fa4d6d;
+    --success: #4dfaa0;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+  }
+
+  .grid-bg {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      linear-gradient(rgba(124,109,250,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,109,250,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .orb {
+    position: fixed; border-radius: 50%; filter: blur(100px); pointer-events: none; z-index: 0;
+  }
+  .orb-1 { width: 500px; height: 500px; background: rgba(124,109,250,0.07); top: -150px; right: -150px; }
+  .orb-2 { width: 350px; height: 350px; background: rgba(250,77,109,0.05); bottom: -100px; left: -100px; }
+
+  /* NAVBAR */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .nav-brand {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-decoration: none;
+  }
+  .nav-brand span { color: var(--accent2); }
+
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+
+  .user-badge {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 14px 6px 8px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .avatar {
+    width: 26px; height: 26px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: white;
+    text-transform: uppercase;
+  }
+
+  .btn-logout {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-logout:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* LAYOUT */
+  .container {
+    position: relative; z-index: 1;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* SEARCH BAR */
+  .search-wrap {
+    position: relative;
+    margin-bottom: 32px;
+  }
+  .search-icon {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); font-size: 16px; pointer-events: none;
+  }
+  #searchInput {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px 14px 44px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  #searchInput:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124,109,250,0.12);
+  }
+  #searchInput::placeholder { color: var(--muted); }
+
+  /* COMPOSE */
+  .compose-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 28px;
+  }
+
+  .compose-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    resize: none;
+    min-height: 80px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    line-height: 1.6;
+  }
+  textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124,109,250,0.12);
+  }
+  textarea::placeholder { color: var(--muted); }
+
+  .compose-footer {
+    display: flex; align-items: center; justify-content: flex-end;
+    margin-top: 12px;
+  }
+
+  .btn-post {
+    background: var(--accent);
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 24px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 0.03em;
+  }
+  .btn-post:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(124,109,250,0.35); }
+  .btn-post:active { transform: translateY(0); }
+
+  /* TIMELINE HEADER */
+  .tl-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 16px;
+  }
+  .tl-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .tl-line { flex: 1; height: 1px; background: var(--border); }
+
+  /* POSTS */
+  #timeline { display: flex; flex-direction: column; gap: 12px; }
+
+  .post-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    transition: border-color 0.2s, transform 0.15s;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .post-card:hover { border-color: var(--border2); transform: translateY(-1px); }
+
+  .post-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .post-user {
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .post-avatar {
+    width: 30px; height: 30px;
+    background: var(--surface3);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    border: 1px solid var(--border);
+  }
+
+  .post-username {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text2);
+  }
+
+  .post-id {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .post-content {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .post-footer {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .post-meta {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .btn-delete {
+    background: transparent;
+    border: 1px solid rgba(250,77,109,0.2);
+    color: rgba(250,77,109,0.5);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+  }
+  .btn-delete:hover {
+    border-color: var(--danger);
+    color: var(--danger);
+    background: rgba(250,77,109,0.08);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 0;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    line-height: 2;
+  }
+
+  /* VIRUS POPUP */
+  .virus-overlay {
+    display: none;
+    position: fixed; inset: 0; z-index: 9999;
+    background: rgba(0,0,0,0.88);
+    backdrop-filter: blur(6px);
+    align-items: center;
+    justify-content: center;
+  }
+  .virus-overlay.show { display: flex; }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0) rotate(0); }
+    10% { transform: translateX(-10px) rotate(-1deg); }
+    20% { transform: translateX(10px) rotate(1deg); }
+    30% { transform: translateX(-6px) rotate(-0.5deg); }
+    40% { transform: translateX(6px) rotate(0.5deg); }
+    50% { transform: translateX(-3px); }
+    60% { transform: translateX(3px); }
+    70% { transform: translateX(-2px); }
+    80% { transform: translateX(2px); }
+  }
+  @keyframes glitch {
+    0% { clip-path: inset(40% 0 61% 0); transform: translate(-2px); }
+    20% { clip-path: inset(92% 0 1% 0); transform: translate(2px); }
+    40% { clip-path: inset(43% 0 1% 0); transform: translate(-2px); }
+    60% { clip-path: inset(25% 0 58% 0); transform: translate(2px); }
+    80% { clip-path: inset(54% 0 7% 0); transform: translate(-2px); }
+  }
+  @keyframes scanline {
+    0% { top: -5%; }
+    100% { top: 105%; }
+  }
+  @keyframes virusEntrance {
+    0% { transform: scale(0.8) rotate(-3deg); opacity: 0; }
+    60% { transform: scale(1.02) rotate(0.5deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+
+  .virus-card {
+    background: #0c0008;
+    border: 2px solid #fa4d6d;
+    border-radius: 20px;
+    padding: 44px 40px;
+    max-width: 500px;
+    width: 90%;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 100px rgba(250,77,109,0.35), 0 0 300px rgba(250,77,109,0.08), inset 0 0 60px rgba(250,77,109,0.03);
+    animation: virusEntrance 0.4s ease forwards, shake 0.6s ease 0.6s;
+  }
+
+  .scanline {
+    position: absolute; left: 0; right: 0; height: 3px;
+    background: linear-gradient(transparent, rgba(250,77,109,0.4), transparent);
+    animation: scanline 1.8s linear infinite;
+    pointer-events: none;
+  }
+
+  .noise {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  }
+
+  .virus-skull { font-size: 52px; display: block; margin-bottom: 12px; filter: drop-shadow(0 0 16px rgba(250,77,109,0.7)); }
+  .virus-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: rgba(250,77,109,0.5);
+    margin-bottom: 8px;
+  }
+
+  .virus-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 26px;
+    font-weight: 700;
+    color: #fa4d6d;
+    margin-bottom: 6px;
+    position: relative;
+    display: inline-block;
+  }
+  .virus-title-glitch {
+    position: absolute; left: 0; top: 0;
+    color: #00ffcc;
+    animation: glitch 0.35s infinite;
+    opacity: 0.7;
+  }
+
+  .virus-badge {
+    display: inline-block;
+    background: rgba(250,77,109,0.12);
+    border: 1px solid rgba(250,77,109,0.3);
+    border-radius: 100px;
+    padding: 4px 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: rgba(250,77,109,0.7);
+    margin-bottom: 24px;
+    letter-spacing: 0.1em;
+  }
+
+  .virus-msg {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    line-height: 2;
+    color: #b090a0;
+    margin-bottom: 20px;
+  }
+  .virus-msg code {
+    color: #fa4d6d;
+    background: rgba(250,77,109,0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .virus-files-box {
+    background: rgba(10,0,5,0.6);
+    border: 1px solid rgba(250,77,109,0.15);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 28px;
+    font-family: 'Space Mono', monospace;
+  }
+  .virus-files-box .label {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(250,77,109,0.4);
+    margin-bottom: 10px;
+  }
+  .file-row {
+    font-size: 12px;
+    color: #fa4d6d;
+    padding: 4px 0;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .file-row::before { content: "▸"; opacity: 0.6; }
+
+  .virus-actions { display: flex; gap: 12px; }
+
+  .btn-ack {
+    flex: 2;
+    padding: 14px;
+    background: linear-gradient(135deg, #c0223a, #fa4d6d);
+    color: white;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-ack:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(250,77,109,0.4); }
+
+  .btn-dismiss {
+    flex: 1;
+    padding: 14px;
+    background: transparent;
+    color: rgba(255,255,255,0.3);
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-dismiss:hover { border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.6); }
+
+  .blink { animation: blink 1s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .char-count {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    padding-right: 4px;
+  }
+  .char-count.warn { color: var(--danger); }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<!-- VIRUS POPUP -->
+<div class="virus-overlay" id="virusOverlay">
+  <div class="virus-card">
+    <div class="scanline"></div>
+    <div class="noise"></div>
+    <span class="virus-skull">☣️</span>
+    <p class="virus-eyebrow">// alert — system breach detected</p>
+    <div>
+      <div class="virus-title">
+        VIRUS TERDETEKSI!
+        <div class="virus-title-glitch">VIRUS TERDETEKSI!</div>
+      </div>
+    </div>
+    <div class="virus-badge">KODE BERBAHAYA AKTIF</div>
+
+    <div class="virus-msg">
+      File dengan marker <code># VIRUS SAYS HI!</code> ditemukan di sistem kamu.<br>
+      Virus ini <strong style="color:#fa4d6d">menyalin dirinya sendiri</strong> ke semua file <code>.py</code> di direktori yang sama.
+      Segera periksa dan hapus kode virus tersebut.<span class="blink">_</span>
+    </div>
+
+    <div class="virus-files-box">
+      <p class="label">▸ file terinfeksi yang terdeteksi</p>
+      <div id="virusFileList"></div>
+    </div>
+
+    <div class="virus-actions">
+      <button class="btn-ack" onclick="closeVirus()">⚠️ Saya Mengerti, Tutup</button>
+      <button class="btn-dismiss" onclick="closeVirus()">Abaikan</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="/" class="nav-brand">chrollo<span>.</span>dev</a>
+  <div class="nav-right">
+    <div class="user-badge">
+      <div class="avatar">{{ user[0] }}</div>
+      {{ user }}
+    </div>
+    <a href="/logout" class="btn-logout">keluar →</a>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- SEARCH -->
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="searchInput" placeholder="Cari postingan...">
+  </div>
+
+  <!-- COMPOSE -->
+  <div class="compose-card">
+    <p class="compose-label">// tulis postingan baru</p>
+    <form method="post" action="/post">
+      <textarea name="content" id="postContent" placeholder="Ada yang ingin kamu bagikan hari ini?" maxlength="280"></textarea>
+      <div class="compose-footer">
+        <span class="char-count" id="charCount">0 / 280</span>
+        &nbsp;&nbsp;
+        <button type="submit" class="btn-post">Posting →</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="tl-header">
+    <span class="tl-label">Timeline</span>
+    <div class="tl-line"></div>
+    <span class="tl-label" id="postCount">{{ tl|length }} postingan</span>
+  </div>
+
+  <div id="timeline">
+    {% if tl %}
+      {% for post in tl %}
+      <div class="post-card" data-content="{{ post.content | lower }}">
+        <div class="post-header">
+          <div class="post-user">
+            <div class="post-avatar">{{ post.username[0] | upper }}</div>
+            <span class="post-username">{{ post.username }}</span>
+          </div>
+          <span class="post-id">#{{ post.id }}</span>
+        </div>
+        <div class="post-content">{{ post.content }}</div>
+        <div class="post-footer">
+          <span class="post-meta">uid:{{ post.user_id }}</span>
+          {% if post.user_id == uid %}
+          <form method="post" action="/delete/{{ post.id }}" style="margin:0">
+            <button type="submit" class="btn-delete">hapus</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <div style="font-size:32px;margin-bottom:16px">◎</div>
+        belum ada postingan.<br>
+        jadilah yang pertama!
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<script>
+// Char counter
+const ta = document.getElementById('postContent');
+const cc = document.getElementById('charCount');
+ta.addEventListener('input', () => {
+  const len = ta.value.length;
+  cc.textContent = len + ' / 280';
+  cc.className = 'char-count' + (len > 250 ? ' warn' : '');
+});
+
+// Live search filter
+const si = document.getElementById('searchInput');
+let debounceTimer;
+si.addEventListener('input', () => {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => {
+    const kw = si.value.trim().toLowerCase();
+    const cards = document.querySelectorAll('.post-card');
+    let visible = 0;
+    cards.forEach(card => {
+      const content = card.dataset.content || '';
+      const match = !kw || content.includes(kw);
+      card.style.display = match ? '' : 'none';
+      if (match) visible++;
+    });
+    document.getElementById('postCount').textContent = visible + ' postingan';
+  }, 200);
+});
+
+// Virus check
+function closeVirus() {
+  document.getElementById('virusOverlay').classList.remove('show');
+}
+
+async function checkVirus() {
+  try {
+    const r = await fetch('/api/virus-check');
+    const d = await r.json();
+    if (d.infected && d.files.length > 0) {
+      const list = document.getElementById('virusFileList');
+      d.files.forEach(f => {
+        const el = document.createElement('div');
+        el.className = 'file-row';
+        el.textContent = f;
+        list.appendChild(el);
+      });
+      document.getElementById('virusOverlay').classList.add('show');
+    }
+  } catch(e) {}
+}
+checkVirus();
+</script>
+</body>
+</html>
